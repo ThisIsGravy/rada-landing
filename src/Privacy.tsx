@@ -83,9 +83,15 @@ const sections: Section[] = [
             named events to PostHog (EU region):
             <ul className="mt-1.5 list-[circle] space-y-1 pl-5">
               <li>
-                setup completed, each run's outcome, cloud requests' model,
-                plan, size and cost (cloud_request_completed), a plan checkout
-                started, and changes kept;
+                setup completed, each run's outcome, a plan checkout started,
+                and changes kept;
+              </li>
+              <li>
+                for each cloud run (cloud_request_completed): the model and
+                its lane, the kind of work, whether it ran on Rada's plan or
+                your own OpenRouter key, your computer's memory use as a band
+                (normal, elevated or critical), and the request's size and
+                cost;
               </li>
               <li>
                 once per launch, your computer's hardware: its memory size
