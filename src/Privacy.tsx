@@ -80,18 +80,40 @@ const sections: Section[] = [
           <li>
             <span className="text-white">Usage events</span> — only if you
             choose to share usage data, the desktop app sends Rada's own
-            named events to PostHog (EU region): setup completed, each
-            run's outcome, cloud requests' model, size and cost
-            (cloud_request_completed), a plan checkout started, and changes
-            kept, with your operating system, app version, screen size, time
-            zone and language, and a random device id kept on your device.
-            They are not linked to your account, unless you choose to share
-            while signed in: then each event carries your account id (never
-            your email). Rada
-            does not record clicks, page views or screen recordings, and never
-            sends prompts, code, file names, or API keys. PostHog receives your
-            IP address with each request; Rada's PostHog project is set to
-            discard it.
+            named events to PostHog (EU region):
+            <ul className="mt-1.5 list-[circle] space-y-1 pl-5">
+              <li>
+                setup completed, each run's outcome, cloud requests' model,
+                plan, size and cost (cloud_request_completed), a plan checkout
+                started, and changes kept;
+              </li>
+              <li>
+                once per launch, your computer's hardware: its memory size
+                (rounded to a size class such as 16 GB), processor type (arm64
+                or x64), operating system and its major version, graphics type
+                (Apple silicon, NVIDIA, AMD or none), the Ollama version, which
+                of Rada's own local models are installed, and Rada's version;
+              </li>
+              <li>
+                for each local model run: which of Rada's models ran, the kind
+                of work, how long the model took to load and to start
+                answering, how many tokens the request and the reply had and
+                how fast it answered, memory use (rounded), how much of the
+                model's room the request took, and whether it worked; when a
+                local run is refused (not enough memory, or too big) and what
+                you did next; and when a model had to load.
+              </li>
+            </ul>
+            Each event also carries your operating system, browser engine and
+            user-agent string, screen and window size, time zone and language,
+            and a random device id kept on your device. A model that isn't on
+            Rada's own list is sent as "other", never by its name. Events are
+            not linked to your account, unless you choose to share while
+            signed in: then each event carries your account id (never your
+            email). Rada does not record clicks, page views or screen
+            recordings, and never sends prompts, code, file names, or API
+            keys. PostHog receives your IP address with each request; Rada's
+            PostHog project is set to discard it.
           </li>
           <li>
             <span className="text-white">Your answer about usage data</span>{" "}
