@@ -247,9 +247,9 @@ const sections: Section[] = [
           </li>
           <li>
             <span className="text-white">Usage events</span> in PostHog,
-            cloud_request_completed included, are kept for one (1) year from
-            the date of the event, then deleted in PostHog's monthly
-            clean-up.
+            cloud_request_completed included, are kept for up to about
+            fourteen (14) months: one (1) year from the date of the event,
+            then deleted in PostHog's monthly clean-up.
           </li>
           <li>
             <span className="text-white">Your answers about usage data</span>{" "}
