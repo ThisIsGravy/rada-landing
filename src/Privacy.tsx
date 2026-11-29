@@ -424,7 +424,7 @@ export default function Privacy() {
           <h1 className="mt-6 text-balance text-4xl font-semibold tracking-[-0.05em] text-white sm:text-5xl">
             Privacy Policy
           </h1>
-          <p className="mt-4 text-sm text-zinc-500">Last updated: 2026-04-25</p>
+          <p className="mt-4 text-sm text-zinc-500">Last updated: 2026-11-29</p>
 
           <div
             role="note"
