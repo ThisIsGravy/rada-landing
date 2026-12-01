@@ -194,7 +194,12 @@ const sections: Section[] = [
           </li>
         </ul>
         <p className="mt-3">
-          Local runs never leave your device. When you send a request to a
+          Local runs never leave your device, with one exception: Project
+          memory (on unless you turn it off in Settings) keeps, on your
+          computer, what you asked for in each run whose changes you kept,
+          local or cloud, with the names of the files it changed, and later
+          cloud runs and Chat questions in the same project send the most
+          recent of these along. When you send a request to a
           cloud model, the prompt, the code and file contents it needs, and
           the model's reply do leave your device, to reach the model:
           directly from the app to OpenRouter when you use your own
