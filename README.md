@@ -2,12 +2,12 @@
 
 Public marketing site for [Rada](https://github.com/ThisIsGravy/rada-app) — the AI coding workspace that routes between local models and cloud compute.
 
-React + Vite + Tailwind v4. Deployed as a static site; auth state is read from Supabase if the visitor already has a session, but the sign-in flow itself lives inside the desktop app.
+React + Vite + Tailwind v4. Deployed as a static site. The site keeps no sign-in state; signing in and plan status live in the desktop app.
 
 ## Development
 
 ```bash
-cp .env.example .env.local   # fill in Supabase URL/anon key and app URL
+cp .env.example .env.local   # fill in the app URL and Formspree form URL (Sentry DSN optional)
 npm install
 npm run dev                  # http://localhost:5173
 ```
