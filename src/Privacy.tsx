@@ -11,7 +11,7 @@ type Processor = {
 const processors: Processor[] = [
   {
     name: "Supabase",
-    role: "Account authentication and Postgres storage for account email, beta invite code, and opted-in cloud_request_completed telemetry events.",
+    role: "Account authentication and Postgres storage for account email, beta invite code, billing records of cloud requests made on Rada's plan, feedback you send from the app, and your answers to whether to share usage data.",
     region: "United States and European Union (dual-region; account data is replicated across both regions for redundancy).",
   },
   {
@@ -21,7 +21,7 @@ const processors: Processor[] = [
   },
   {
     name: "Sentry",
-    role: "Crash reports and unhandled-error events from the Rada desktop application, used solely to diagnose product defects.",
+    role: "Crash reports and unhandled-error events from the Rada desktop application (only if you choose to share them) and error reports from this website, used solely to diagnose product defects.",
     region: "European Union (Sentry EU region).",
   },
   {
@@ -36,7 +36,7 @@ const processors: Processor[] = [
   },
   {
     name: "PostHog",
-    role: "Product analytics for opt-in, anonymous in-app usage events. Only collected after you grant telemetry consent; no prompts, code, or API keys are sent.",
+    role: "Product analytics for opt-in in-app usage events: not linked to your account, unless you choose to share them while signed in, in which case they carry your account id (never your email). Only collected after you grant telemetry consent; no prompts, code, file names, or API keys are sent.",
     region: "European Union (PostHog EU region).",
   },
 ];
@@ -68,27 +68,95 @@ const sections: Section[] = [
           </li>
           <li>
             <span className="text-white">Local diagnostics</span> — when you
-            opt in at first launch, the desktop app writes structured event
-            logs to{" "}
+            choose to share usage data, the desktop app writes structured
+            event logs to{" "}
             <code className="rounded bg-white/[0.06] px-1.5 py-0.5 text-[12px] text-zinc-200">
-              ~/.rada/diagnostics/rada-events.jsonl
-            </code>
-            . These logs stay on your device and are never uploaded by Rada
-            unless you explicitly attach them to a support ticket.
+              diagnostics/rada-events.jsonl
+            </code>{" "}
+            in its app data folder (Application Support on macOS, AppData on
+            Windows). These logs stay on your device and are never uploaded by
+            Rada unless you explicitly attach them to a support ticket.
           </li>
           <li>
-            <span className="text-white">cloud_request_completed events</span>{" "}
-            — for authenticated users who have opted into cloud telemetry,
-            metadata about completed cloud LLM requests (model id, token
-            counts, timestamp, latency, opaque request id) is synced to
-            Supabase to support quota accounting and billing reconciliation.
-            Prompt and response content are not included.
+            <span className="text-white">Usage events</span> — only if you
+            choose to share usage data, the desktop app sends Rada's own
+            named events to PostHog (EU region):
+            <ul className="mt-1.5 list-[circle] space-y-1 pl-5">
+              <li>
+                setup completed, each run's outcome, a plan checkout started,
+                and changes kept;
+              </li>
+              <li>
+                for each cloud run (cloud_request_completed): the model and
+                its lane, the kind of work, whether it ran on Rada's plan or
+                your own OpenRouter key, your computer's memory use as a band
+                (normal, elevated or critical), and the request's size and
+                cost;
+              </li>
+              <li>
+                once per launch, your computer's hardware: its memory size
+                (rounded to a size class such as 16 GB), processor type (arm64
+                or x64), operating system and its major version, graphics type
+                (Apple silicon, NVIDIA, AMD or none), the Ollama version, which
+                of Rada's own local models are installed, and Rada's version;
+              </li>
+              <li>
+                for each local model run: which of Rada's models ran, the kind
+                of work, how long the model took to load and to start
+                answering, how many tokens the request and the reply had and
+                how fast it answered, memory use (rounded), how much of the
+                model's room the request took, and whether it worked; when a
+                local run is refused (not enough memory, or too big) and what
+                you did next; and when a model had to load.
+              </li>
+            </ul>
+            Each event also carries your operating system, browser engine and
+            user-agent string, screen and window size, time zone and language,
+            and a random device id kept on your device. A model that isn't on
+            Rada's own list is sent as "other", never by its name. Events are
+            not linked to your account, unless you choose to share while
+            signed in: then each event carries your account id (never your
+            email). Rada does not record clicks, page views or screen
+            recordings, and never sends prompts, code, file names, or API
+            keys. PostHog receives your IP address with each request; Rada's
+            PostHog project is set to discard it.
+          </li>
+          <li>
+            <span className="text-white">Your answer about usage data</span>{" "}
+            — each time you answer whether to share usage data (yes or no), we
+            keep that answer with your account, with where in the app you gave
+            it, the version of the wording you saw, and when, as a record of
+            your choice. An answer given while signed out stays on your device
+            and is saved with the account you next sign in with.
+          </li>
+          <li>
+            <span className="text-white">Cloud request records</span> — for
+            cloud requests made on Rada's plan, the model, an opaque
+            request id, the credits charged, the cost and timestamps are
+            stored in Supabase with your account for quota accounting and
+            billing reconciliation. Prompt and response content are not
+            included.
+          </li>
+          <li>
+            <span className="text-white">Feedback you send</span> — when you
+            use Send feedback in the app (signed in), your message, and, if you
+            leave "include details" on, Rada's version, your operating system,
+            processor architecture and memory, whether you run locally or in
+            the cloud, the model names, your plan and whether diagnostics are
+            on. Stored in Supabase with your account.
           </li>
           <li>
             <span className="text-white">Sentry crash and error events</span>{" "}
-            — application stack traces, breadcrumbs, OS and app version
-            metadata, and an anonymous installation id, transmitted to Sentry
-            (EU region) for defect diagnosis.
+            — from the desktop app, only if you choose to share crash reports:
+            stack traces, breadcrumbs (without clicks, file names, or the
+            query strings of addresses), and OS and app version metadata. From
+            this website, error reports (the error, the page's address without
+            its query string, your browser and operating system, your language
+            and time zone, and a short trail of recent page and network events,
+            also without query strings), sent without asking, under our
+            legitimate interest in keeping the site working. Neither carries your account details, and Rada's Sentry
+            project is set not to store IP addresses. Both go to Sentry (EU
+            region) for defect diagnosis.
           </li>
           <li>
             <span className="text-white">Billing data</span> — handled by
@@ -105,9 +173,7 @@ const sections: Section[] = [
     body: (
       <>
         <p>
-          We have designed the Service so that the following categories of
-          information do not leave your device through any Rada-operated
-          channel:
+          Rada's servers do not collect, log or keep any of the following:
         </p>
         <ul className="mt-3 list-disc space-y-1.5 pl-5">
           <li>The text of your prompts.</li>
@@ -118,9 +184,25 @@ const sections: Section[] = [
           </li>
         </ul>
         <p className="mt-3">
+          Local runs never leave your device. When you send a request to a
+          cloud model, the prompt, the code and file contents it needs, and
+          the model's reply do leave your device, to reach the model:
+          directly from the app to OpenRouter when you use your own
+          OpenRouter key, or, on a Rada plan, through Rada's cloud proxy (a
+          Supabase Edge Function), which forwards the request to OpenRouter
+          and passes the reply back. The proxy does not log or store the
+          prompt, code, file contents or output; it keeps only the billing
+          record described in section 1. Before a cloud request leaves your
+          device, the app removes secrets it recognises (such as API keys and
+          tokens) and never sends files that hold credentials (such as .env
+          files). For a cloud run, "What was sent" (from the run's result or
+          Settings → Privacy) shows the prompt and notes it carried, which
+          files went with it and which secrets were held back; for inline
+          suggestions, Settings → Privacy shows how many were sent.
+        </p>
+        <p className="mt-3">
           Cloud requests forwarded through OpenRouter are subject to
-          OpenRouter's own terms, but Rada does not retain a copy of the
-          prompt or output content after the request completes.
+          OpenRouter's own terms.
         </p>
       </>
     ),
@@ -170,9 +252,15 @@ const sections: Section[] = [
             after closure to handle billing reversals and legal obligations.
           </li>
           <li>
-            <span className="text-white">cloud_request_completed events</span>{" "}
-            are retained for thirteen (13) months from the date of the event,
-            then aggregated and deleted.
+            <span className="text-white">Usage events</span> in PostHog,
+            cloud_request_completed included, are kept for up to about
+            fourteen (14) months: one (1) year from the date of the event,
+            then deleted in PostHog's monthly clean-up.
+          </li>
+          <li>
+            <span className="text-white">Your answers about usage data</span>{" "}
+            and <span className="text-white">feedback you send</span> are kept
+            for the lifetime of your account and deleted with it.
           </li>
           <li>
             <span className="text-white">Sentry events</span> are retained for
@@ -223,12 +311,13 @@ const sections: Section[] = [
           </li>
           <li>
             <span className="text-white">Object</span> to processing based on
-            our legitimate interests, including telemetry processing.
+            our legitimate interests.
           </li>
           <li>
             <span className="text-white">Withdraw consent</span> for any
-            processing that relies on consent (e.g. opted-in cloud
-            telemetry), at any time and without affecting the lawfulness of
+            processing that relies on consent (e.g. sharing usage data, in
+            the app's Settings → Privacy), at any time and without
+            affecting the lawfulness of
             processing carried out before withdrawal.
           </li>
         </ul>
@@ -335,7 +424,7 @@ export default function Privacy() {
           <h1 className="mt-6 text-balance text-4xl font-semibold tracking-[-0.05em] text-white sm:text-5xl">
             Privacy Policy
           </h1>
-          <p className="mt-4 text-sm text-zinc-500">Last updated: 2026-04-25</p>
+          <p className="mt-4 text-sm text-zinc-500">Last updated: 2026-11-29</p>
 
           <div
             role="note"
