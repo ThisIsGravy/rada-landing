@@ -31,13 +31,23 @@ const processors: Processor[] = [
   },
   {
     name: "Formspree",
-    role: "Processes the waitlist and enterprise-sales forms on the marketing site (the email address, company, team size, and any message you submit) and forwards them to Rada.",
+    role: "Processes the waitlist and enterprise-sales forms on the marketing site (the email address, company, team size, and any message you submit) and forwards them to Rada. The waitlist form also sends the referring page URL (if your browser provides one) and any UTM campaign parameters present in the page link.",
     region: "United States. Form submissions are transmitted to and stored by Formspree under its own data-processing terms.",
   },
   {
     name: "PostHog",
     role: "Product analytics for opt-in in-app usage events: not linked to your account, unless you choose to share them while signed in, in which case they carry your account id (never your email). Only collected after you grant telemetry consent; no prompts, code, file names, or API keys are sent.",
     region: "European Union (PostHog EU region).",
+  },
+  {
+    name: "Vercel",
+    role: "Hosting and content delivery for the marketing site at userada.dev. Processes your IP address and standard request logs (such as the requested URL, user agent, and timestamp) when you visit the site.",
+    region: "Global edge network, governed by Vercel's own data-processing terms.",
+  },
+  {
+    name: "Titan",
+    role: "Email hosting for @userada.dev mailboxes. Stores the emails you send to us, including your email address and message contents, and our replies.",
+    region: "Determined by Titan's own data-processing terms.",
   },
 ];
 
@@ -424,7 +434,7 @@ export default function Privacy() {
           <h1 className="mt-6 text-balance text-4xl font-semibold tracking-[-0.05em] text-white sm:text-5xl">
             Privacy Policy
           </h1>
-          <p className="mt-4 text-sm text-zinc-500">Last updated: 2026-11-29</p>
+          <p className="mt-4 text-sm text-zinc-500">Last updated: 2026-12-01</p>
 
           <div
             role="note"
