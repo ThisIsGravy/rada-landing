@@ -45,8 +45,13 @@ function credits(n: number): string {
 }
 
 const seatCap = LIFETIME_SEAT_CAP.toLocaleString("en-US");
-// Seats kept past a cap when payments complete at the same moment (§4(f)(iii)).
-const maxSeatsSold = (LIFETIME_SEAT_CAP + LIFETIME_RACE_ALLOWANCE).toLocaleString("en-US");
+// The most seats kept at one time: the cap plus the seats kept past it when
+// payments still complete after it is reached (§4(f)(iii)). A refunded seat
+// no longer counts, so more than this can be sold in total over time.
+const maxSeatsKept = (LIFETIME_SEAT_CAP + LIFETIME_RACE_ALLOWANCE).toLocaleString("en-US");
+// Seats sold in total past the last phase's range (resold seats, seats kept
+// past the cap) are in the last phase (§4(f)(ii)).
+const lastPhase = LIFETIME_PHASES[LIFETIME_PHASES.length - 1];
 const minTermMonths = PRO_RATA_MIN_TERM_YEARS * 12;
 const allowancePlans: AllowancePlan[] = ["Pro", "ProAnnual", "Ultra", "Lifetime"];
 const lifetimeCeilings = FAIR_USE_CEILINGS.Lifetime;
@@ -310,6 +315,12 @@ const sections: Section[] = [
           </table>
         </div>
         <p className="mt-3">
+          Once more seats have been sold in total than the table lists (because
+          refunded seats are sold again, or because of the seats we keep under
+          Section 4(f)(iii)), each further seat is in Phase {lastPhase.phase},
+          at its price.
+        </p>
+        <p className="mt-3">
           <span className="text-white">
             The price that applies to you is the price shown when your checkout
             is created.
@@ -318,26 +329,29 @@ const sections: Section[] = [
           even if the phase changes before your payment completes, subject to
           the seat cap and the closed-sale rule in Section 4(f)(iii). VAT or
           sales tax is added by Creem at checkout where applicable. We may
-          release the seats of a phase in smaller batches, and may close the
-          sale (pause or stop selling Ultra Lifetime seats) at any time; this
-          does not affect seats already sold.
+          release the seats of a phase in smaller batches, and may keep the
+          sale closed, or close it (pause or stop selling Ultra Lifetime
+          seats), at any time; this does not affect seats already sold.
         </p>
         <p className="mt-3">
           <span className="text-white">(iii) Seat cap.</span> We offer{" "}
           {seatCap} Ultra Lifetime seats across all phases. A seat that is
           refunded may be offered again at the phase price then applicable.
-          Checkout stops taking new purchases once the seats on sale (the
-          current batch, or all {seatCap} seats) are sold or held for other
-          buyers' checkouts. A few payments can still complete after that, for
-          example when several complete at the same moment. We keep up to{" "}
+          Checkout in the Rada app stops taking new purchases once the seats
+          on sale (the current batch, or all {seatCap} seats) are sold or held
+          for other buyers' checkouts. A few payments can still complete after
+          that, for example when several complete at the same moment, or when
+          a purchase is made on Creem's own product page. We keep up to{" "}
           {spelled(LIFETIME_RACE_ALLOWANCE)} of those purchases past that
-          limit, so no more than {maxSeatsSold} Ultra Lifetime seats will be
-          sold across all phases. We will refund in full any payment beyond
-          that, and any payment that completes after we have closed the sale,
-          unless the payment is for a checkout that was opened before we
-          closed the sale and whose seat was still held when the payment
-          completed. The seat works until the refund is made, and then it
-          ends.
+          limit, and refund in full any payment past those{" "}
+          {spelled(LIFETIME_RACE_ALLOWANCE)}, so we keep no more than{" "}
+          {maxSeatsKept} Ultra Lifetime seats across all phases (a refunded
+          seat no longer counts). We will also refund in full any payment we
+          record while the sale is closed, including before it first opens,
+          unless the payment is for a checkout opened while the sale was open
+          whose seat was still held when we recorded the payment. We normally
+          record a payment within seconds of it completing. The seat works
+          until the refund is made, and then it ends.
         </p>
         <p className="mt-3">
           <span className="text-white">(iv) Allowance and ceilings.</span> An
@@ -376,7 +390,10 @@ const sections: Section[] = [
           <span className="text-white">(vii) Existing subscriptions.</span> If
           you buy Ultra Lifetime while you have an active Pro or Ultra
           subscription, that subscription is cancelled when your purchase
-          completes.
+          completes. If we refund that purchase under Section 4(f)(iii), we
+          will put that subscription back: it runs to the end of the period
+          you had already paid for, and renews as before where Creem lets us
+          undo its cancellation.
         </p>
       </>
     ),

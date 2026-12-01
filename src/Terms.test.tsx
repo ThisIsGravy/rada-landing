@@ -117,30 +117,60 @@ describe("Terms of Service", () => {
   it("says what the server does with an oversold seat, a failed renewal and a chargeback", () => {
     const text = termsText();
     const cap = LIFETIME_SEAT_CAP.toLocaleString("en-US");
-    // §4(f)(iii): create-checkout stops new checkouts at release_cap and
-    // total_cap (seats sold plus live holds). record_lifetime_purchase grants
-    // every paid seat and flags it for a refund (oversale_release,
-    // oversale_total) once the seats sold plus other buyers' live holds reach
-    // a cap plus the race allowance (rada-app lifetimeLadder.json
-    // raceAllowance), and (sale_closed) when it is paid while the sale is
-    // closed, other than on the buyer's own live hold.
+    // §4(f)(iii): create-checkout (the app's checkout) stops new checkouts
+    // at release_cap and total_cap (seats sold plus live holds); Creem's own
+    // product page does not. record_lifetime_purchase grants every paid seat
+    // and flags it for a refund (oversale_release, oversale_total) once the
+    // seats sold (less flagged ones not yet refunded) plus other buyers' live
+    // holds reach a cap plus the race allowance (rada-app lifetimeLadder.json
+    // raceAllowance), so at most cap + allowance seats are kept at one time;
+    // seats_ever_sold, which picks the phase, keeps counting refunded ones.
+    // It flags sale_closed when lifetime_deals.on_sale is off when it
+    // records the payment (on_sale starts off, so before launch too), other
+    // than on a hold still live then: both are tested when creem-webhook
+    // records the payment, not when Creem took it.
+    const allowance = `(\\w+ \\()?${LIFETIME_RACE_ALLOWANCE}\\)?`;
     expect(text).toContain(
-      `Checkout stops taking new purchases once the seats on sale (the current batch, or all ${cap} seats) are sold or held for other buyers' checkouts.`,
+      `Checkout in the Rada app stops taking new purchases once the seats on sale (the current batch, or all ${cap} seats) are sold or held for other buyers' checkouts.`,
     );
-    expect(text).toContain("A few payments can still complete after that, for example when several complete at the same moment.");
+    expect(text).toContain(
+      "A few payments can still complete after that, for example when several complete at the same moment, or when a purchase is made on Creem's own product page.",
+    );
     expect(text).toMatch(
-      new RegExp(`We keep up to (\\w+ \\()?${LIFETIME_RACE_ALLOWANCE}\\)? of those purchases past that limit, so no more than ${(LIFETIME_SEAT_CAP + LIFETIME_RACE_ALLOWANCE).toLocaleString("en-US")} Ultra Lifetime seats will be sold across all phases\\.`),
+      new RegExp(
+        `We keep up to ${allowance} of those purchases past that limit, and refund in full any payment past those ${allowance}, so we keep no more than ${(LIFETIME_SEAT_CAP + LIFETIME_RACE_ALLOWANCE).toLocaleString("en-US")} Ultra Lifetime seats across all phases \\(a refunded seat no longer counts\\)\\.`,
+      ),
     );
     expect(text).toContain(
-      "We will refund in full any payment beyond that, and any payment that completes after we have closed the sale, unless the payment is for a checkout that was opened before we closed the sale and whose seat was still held when the payment completed. The seat works until the refund is made, and then it ends.",
+      "We will also refund in full any payment we record while the sale is closed, including before it first opens, unless the payment is for a checkout opened while the sale was open whose seat was still held when we recorded the payment. We normally record a payment within seconds of it completing. The seat works until the refund is made, and then it ends.",
     );
     expect(text).toContain(
       "even if the phase changes before your payment completes, subject to the seat cap and the closed-sale rule in Section 4(f)(iii).",
     );
-    expect(text).toContain("may close the sale (pause or stop selling Ultra Lifetime seats) at any time; this does not affect seats already sold.");
-    // Retired: the old cap sentence and the refund only when all seats were taken.
+    expect(text).toContain(
+      "may keep the sale closed, or close it (pause or stop selling Ultra Lifetime seats), at any time; this does not affect seats already sold.",
+    );
+    // §4(f)(ii): lifetime_phase_for_ordinal puts any seat past the last
+    // phase's range in the last phase.
+    expect(text).toContain(
+      `Once more seats have been sold in total than the table lists (because refunded seats are sold again, or because of the seats we keep under Section 4(f)(iii)), each further seat is in Phase ${LIFETIME_PHASES[LIFETIME_PHASES.length - 1].phase}, at its price.`,
+    );
+    // §4(f)(vii): record_lifetime_purchase replaces the buyer's monthly or
+    // annual plan and creem-webhook cancels it, flagged or not; after a
+    // refund under (iii), ops puts it back (rada-app docs/beta-launch.md
+    // section 6, scripts/db-test/tests/lifetime_flagged_restore.sh).
+    expect(text).toContain(
+      "If we refund that purchase under Section 4(f)(iii), we will put that subscription back: it runs to the end of the period you had already paid for, and renews as before where Creem lets us undo its cancellation.",
+    );
+    // Retired: the old cap sentences, the refund only when all seats were
+    // taken, "sold" for seats kept, and a closed sale tied to when we closed
+    // it or to when the payment completed.
     expect(text).not.toContain(`No more than ${cap} Ultra Lifetime seats`);
+    expect(text).not.toContain("Ultra Lifetime seats will be sold across all phases");
     expect(text).not.toContain(`If a payment completes when all ${cap} seats are already sold`);
+    expect(text).not.toContain("after we have closed the sale");
+    expect(text).not.toContain("still held when the payment completed");
+    expect(text).not.toContain("any payment beyond that");
     expect(text).not.toContain("no seat is created");
     // §3 and §9(d) leave room for the seat-cap refund, the end of the cloud
     // service and the payment problems in §9(b); §9(b)'s first sentence

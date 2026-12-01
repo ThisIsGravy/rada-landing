@@ -132,7 +132,9 @@ export const PAST_DUE_GRACE_DAYS = 3;
  * complete after it is reached: several at the same moment, or on Creem's
  * own product page while the sale is open. A payment past cap + this is
  * refunded in full (Terms §4(f)(iii)), so at most LIFETIME_SEAT_CAP + this
- * seats are ever sold. Mirrors "raceAllowance" in
+ * seats are kept at one time (refunded seats do not count; more can be sold
+ * in total over time, and those past the last phase's range are in the last
+ * phase). Mirrors "raceAllowance" in
  * rada-app/src/shared/lifetimeLadder.json, which the server's SQL also uses
  * (owner decision 2026-12-01); pricing.test.ts checks the two.
  */
