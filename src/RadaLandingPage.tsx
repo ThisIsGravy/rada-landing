@@ -84,7 +84,7 @@ const featureCards: FeatureCard[] = [
     icon: "review",
     title: "Persistent memory",
     description:
-      "Your AGENTS.md, your stack and style, and what you kept last time go into every run, per project. Rada finds the related files itself, so you don't re-explain your codebase.",
+      "Rada remembers what you asked for in each change you keep, on your computer, and sends the latest along with later runs and chats. Turn on project folders (Settings → Labs) and it also reads your AGENTS.md and config files and finds the related files in your project itself.",
     accent: "blue",
   },
 ];
