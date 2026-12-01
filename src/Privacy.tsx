@@ -184,7 +184,12 @@ const sections: Section[] = [
           </li>
         </ul>
         <p className="mt-3">
-          Local runs never leave your device. When you send a request to a
+          Local runs never leave your device, with one exception: Project
+          memory (on unless you turn it off in Settings) keeps, on your
+          computer, what you asked for in each run whose changes you kept,
+          local or cloud, with the names of the files it changed, and later
+          cloud runs and Chat questions in the same project send the most
+          recent of these along. When you send a request to a
           cloud model, the prompt, the code and file contents it needs, and
           the model's reply do leave your device, to reach the model:
           directly from the app to OpenRouter when you use your own
@@ -424,7 +429,7 @@ export default function Privacy() {
           <h1 className="mt-6 text-balance text-4xl font-semibold tracking-[-0.05em] text-white sm:text-5xl">
             Privacy Policy
           </h1>
-          <p className="mt-4 text-sm text-zinc-500">Last updated: 2026-11-29</p>
+          <p className="mt-4 text-sm text-zinc-500">Last updated: 2026-12-01</p>
 
           <div
             role="note"
