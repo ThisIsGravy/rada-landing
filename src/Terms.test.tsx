@@ -10,6 +10,7 @@ import {
   LIFETIME_PHASES,
   LIFETIME_SEAT_CAP,
   MODEL_CLASSES,
+  PAST_DUE_GRACE_DAYS,
   PRO_RATA_MIN_TERM_YEARS,
   TERMS_VERSION,
   creditCost,
@@ -109,6 +110,23 @@ describe("Terms of Service", () => {
     expect(text).toContain("give you at least fourteen (14) days to remedy it");
     expect(text).toMatch(/IF YOU HOLD AN ULTRA LIFETIME SEAT, THE AMOUNT YOU PAID FOR THAT SEAT/);
     expect(text).toContain("Premium and Frontier models are not available on an Ultra Lifetime seat");
+  });
+
+  it("says what the server does with an oversold seat, a failed renewal and a chargeback", () => {
+    const text = termsText();
+    // §4(f)(iii): record_lifetime_purchase grants the seat and flags it for a refund.
+    expect(text).toContain(
+      "If a payment completes after the cap has been reached, we will refund it in full. The seat works until the refund is made, and then it ends.",
+    );
+    expect(text).not.toContain("no seat is created");
+    // §9(b): burst.ts PAST_DUE_GRACE_MS and the 'disputed' status.
+    expect(text).toMatch(
+      new RegExp(`keeps half its daily credits \\(rounded down\\) for (\\w+ \\()?${PAST_DUE_GRACE_DAYS}\\)? days`),
+    );
+    expect(text).toContain("no cloud access on Rada's key until the payment goes through");
+    expect(text).toContain("a payment dispute (chargeback) on any plan, including an Ultra Lifetime purchase, is open, cloud access on Rada's key is paused");
+    expect(text).toContain("If the dispute ends in our favour, access resumes.");
+    expect(text).toContain("If it ends with the payment returned to you, the plan or seat ends.");
   });
 
   it("keeps the company-detail placeholders untouched", () => {

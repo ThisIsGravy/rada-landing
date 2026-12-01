@@ -9,6 +9,7 @@ import {
   LIFETIME_PHASES,
   LIFETIME_SEAT_CAP,
   MODEL_CLASSES,
+  PAST_DUE_GRACE_DAYS,
   PRO_RATA_MIN_TERM_YEARS,
   TERMS_VERSION,
   creditCost,
@@ -141,8 +142,9 @@ const sections: Section[] = [
       <>
         <p>
           Access to the Service during the closed beta is by invitation only.
-          You must redeem a valid beta invite code to create an account. We may
-          decline an invitation, or withdraw beta access from an account that
+          To create an account, you must use a valid beta invite code or an
+          email address we have invited. We may decline an invitation, or
+          withdraw beta access from an account that
           has no paid plan, at our discretion. We will suspend or end access
           for an account with a paid plan, including an Ultra Lifetime seat,
           only as described in Section 9. An Ultra Lifetime seat remains valid
@@ -320,7 +322,8 @@ const sections: Section[] = [
           {seatCap} Ultra Lifetime seats will be sold across all phases. A seat
           that is refunded may be offered again at the phase price then
           applicable. If a payment completes after the cap has been reached, we
-          will refund it in full and no seat is created.
+          will refund it in full. The seat works until the refund is made, and
+          then it ends.
         </p>
         <p className="mt-3">
           <span className="text-white">(iv) Allowance and ceilings.</span> An
@@ -440,8 +443,10 @@ const sections: Section[] = [
           Daily credits limit how many requests you can send; the monthly
           ceilings limit what those requests cost. For each plan we measure the
           actual amount that model providers charge Rada for your requests on
-          Rada's key during each calendar month (UTC), and apply two ceilings
-          (see the table in Section 5(a)):
+          Rada's key during each calendar month (UTC). While a request is still
+          in progress, we count an upper estimate of its cost instead, and
+          replace it with the actual cost once that is known. We apply two
+          ceilings (see the table in Section 5(a)):
         </p>
         <ul className="mt-3 list-disc space-y-1.5 pl-5">
           <li>
@@ -584,10 +589,16 @@ const sections: Section[] = [
           threat, fraud, or activity that is harming the Service or other
           users, or to comply with law. We will tell you the reason promptly,
           unless the law prevents us, and restore access as soon as the cause
-          is resolved. While a payment dispute (chargeback) on an Ultra
-          Lifetime purchase is open, cloud access on that seat is paused; if
-          the dispute ends with the payment returned to you, the seat ends, and
-          otherwise access resumes.
+          is resolved.
+        </p>
+        <p className="mt-3">
+          If a renewal payment fails, your plan keeps half its daily credits
+          (rounded down) for {spelled(PAST_DUE_GRACE_DAYS)} days, and then has
+          no cloud access on Rada's key until the payment goes through. While
+          a payment dispute (chargeback) on any plan, including an Ultra
+          Lifetime purchase, is open, cloud access on Rada's key is paused. If
+          the dispute ends in our favour, access resumes. If it ends with the
+          payment returned to you, the plan or seat ends.
         </p>
 
         <p className={subhead}>(c) Ending a Free account or a subscription.</p>

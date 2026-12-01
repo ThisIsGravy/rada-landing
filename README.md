@@ -46,9 +46,12 @@ four crawlable URLs.
 ## Pricing
 
 The public price list on the landing page comes from `src/lib/pricing.ts`,
-which mirrors `fluxcode-app/src/lib/subscription.ts` → `TIER_CONFIG`.
-`src/lib/pricing.test.ts` reads the app file when the app repo is checked
-out next to this one and fails if the two drift. Checkout itself happens in
+which mirrors `rada-app/src/lib/subscription.ts` → `TIER_CONFIG`.
+`src/lib/pricing.test.ts` reads the app's files when the app repo is checked
+out next to this one (or `RADA_APP_DIR` points at it) and fails if the two
+drift: `TIER_CONFIG`, the credit weights and the Autorouter discount
+(`autorouterCreditFactor` in `supabase/functions/_shared/modelCatalog.json`),
+and the Ultra Lifetime ladder (`src/shared/lifetimeLadder.json`). Checkout itself happens in
 the desktop app (Creem.io is the merchant of record); the site never
 initiates a checkout.
 

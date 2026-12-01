@@ -11,6 +11,7 @@ import {
   LIFETIME_PHASES,
   LIFETIME_SEAT_CAP,
   MODEL_CLASSES,
+  PAST_DUE_GRACE_DAYS,
   PRICING_TIERS,
   PRO_RATA_MIN_TERM_YEARS,
   TERMS_VERSION,
@@ -20,17 +21,45 @@ import {
   proRataRefundUsd,
 } from "./pricing";
 
-// The desktop app is a sibling checkout of this repo. When it is present,
-// assert the published figures match its TIER_CONFIG verbatim; when it is
-// not (e.g. CI for the landing alone), fall back to the pinned values.
-const APP_SUBSCRIPTION = resolve(__dirname, "../../../fluxcode-app/src/lib/subscription.ts");
+// The desktop app (rada-app) is a sibling checkout of this repo. When it is
+// present, assert the published figures match it verbatim; when it is not
+// (e.g. CI for the landing alone), the app tests skip and the pinned values
+// below still apply. RADA_APP_DIR names the app checkout outright, and then
+// the app tests must run: a missing file fails them instead of skipping.
+const LANDING_ROOT = resolve(__dirname, "../..");
+
+/** rada-app next to this checkout, then (in a git worktree) next to the main checkout. */
+function siblingAppDirs(): string[] {
+  const dirs = [resolve(LANDING_ROOT, "../rada-app")];
+  try {
+    // A worktree's .git is a file: "gitdir: <main checkout>/.git/worktrees/<name>".
+    const main = /^gitdir: (.+)[\\/]\.git[\\/]worktrees[\\/][^\\/]+$/.exec(
+      readFileSync(resolve(LANDING_ROOT, ".git"), "utf8").trim(),
+    )?.[1];
+    if (main) dirs.push(resolve(LANDING_ROOT, main, "../rada-app"));
+  } catch {
+    // .git is a directory (a normal checkout) or there is none.
+  }
+  return dirs;
+}
+
+const APP_DIR_REQUIRED = Boolean(process.env.RADA_APP_DIR);
+const APP = APP_DIR_REQUIRED
+  ? resolve(process.env.RADA_APP_DIR!)
+  : (siblingAppDirs().find((dir) => existsSync(dir)) ?? resolve(LANDING_ROOT, "../rada-app"));
+const APP_SUBSCRIPTION = resolve(APP, "src/lib/subscription.ts");
 // The app's model catalog is the single source for credit weights and the
-// Autorouter discount (read by the proxy, the app and Rust). When the app
-// repo sits next to this one, the public numbers must match it.
-const APP_MODEL_CATALOG = resolve(
-  __dirname,
-  "../../../fluxcode-app/supabase/functions/_shared/modelCatalog.json",
-);
+// Autorouter discount (read by the proxy, the app and Rust).
+const APP_MODEL_CATALOG = resolve(APP, "supabase/functions/_shared/modelCatalog.json");
+// The Ultra Lifetime ladder the app, the database seed and the Creem
+// products are built from.
+const APP_LIFETIME_LADDER = resolve(APP, "src/shared/lifetimeLadder.json");
+// Server-side daily-credit rules (lifetime allowance, past-due grace).
+const APP_BURST = resolve(APP, "supabase/functions/_shared/burst.ts");
+// Server-side fair-use ceilings (defaults; Supabase secrets can override them).
+const APP_FAIR_USE = resolve(APP, "supabase/functions/_shared/fairUse.ts");
+
+const hasAppFile = (file: string) => APP_DIR_REQUIRED || existsSync(file);
 
 function parseTierConfig(src: string) {
   const start = src.indexOf("export const TIER_CONFIG");
@@ -88,8 +117,7 @@ describe("public pricing", () => {
     expect(formatUsd(333.3333)).toBe("$333.33");
   });
 
-  const hasApp = existsSync(APP_SUBSCRIPTION);
-  it.skipIf(!hasApp)("matches fluxcode-app TIER_CONFIG (source of truth)", () => {
+  it.skipIf(!hasAppFile(APP_SUBSCRIPTION))("matches rada-app TIER_CONFIG (source of truth)", () => {
     const cfg = parseTierConfig(readFileSync(APP_SUBSCRIPTION, "utf8"));
     expect(Object.keys(cfg)).toEqual(["Free", "Pro", "Ultra"]);
     for (const [tier, expected] of Object.entries(cfg)) {
@@ -97,7 +125,7 @@ describe("public pricing", () => {
     }
   });
 
-  it.skipIf(!existsSync(APP_MODEL_CATALOG))(
+  it.skipIf(!hasAppFile(APP_MODEL_CATALOG))(
     "matches the app's Autorouter discount and credit weights",
     () => {
       const catalog = JSON.parse(readFileSync(APP_MODEL_CATALOG, "utf8")) as {
@@ -108,6 +136,46 @@ describe("public pricing", () => {
       expect(catalog.creditWeights).toEqual(CREDIT_WEIGHTS);
     },
   );
+
+  it.skipIf(!hasAppFile(APP_LIFETIME_LADDER))("matches the app's Ultra Lifetime ladder", () => {
+    const ladder = JSON.parse(readFileSync(APP_LIFETIME_LADDER, "utf8")) as {
+      totalSeats: number;
+      phases: { phase: number; seats: number; priceUsd: number }[];
+    };
+    const pick = ({ phase, seats, priceUsd }: { phase: number; seats: number; priceUsd: number }) => ({
+      phase,
+      seats,
+      priceUsd,
+    });
+    expect(LIFETIME_LADDER.map(pick)).toEqual(ladder.phases.map(pick));
+    expect(LIFETIME_SEAT_CAP).toBe(ladder.totalSeats);
+  });
+
+  it.skipIf(!hasAppFile(APP_BURST))("matches the app's lifetime daily credits and past-due grace", () => {
+    const src = readFileSync(APP_BURST, "utf8");
+    const allowance = /export const LIFETIME_DAILY_ALLOWANCE = (\d+);/.exec(src)?.[1];
+    expect(Number(allowance)).toBe(DAILY_CREDITS.Lifetime);
+    const graceMs = /export const PAST_DUE_GRACE_MS = ([\d\s*]+);/.exec(src)?.[1];
+    expect(graceMs).toBeDefined();
+    const days = graceMs!.split("*").reduce((n, f) => n * Number(f.trim()), 1) / (24 * 60 * 60 * 1000);
+    expect(days).toBe(PAST_DUE_GRACE_DAYS);
+  });
+
+  it.skipIf(!hasAppFile(APP_FAIR_USE))("matches the app's default fair-use ceilings", () => {
+    const src = readFileSync(APP_FAIR_USE, "utf8");
+    const block = src.slice(src.indexOf("export const DEFAULT_FAIR_USE_CEILINGS"));
+    const appKey: Record<keyof typeof FAIR_USE_CEILINGS, string> = {
+      Pro: "pro",
+      ProAnnual: "proAnnual",
+      Ultra: "ultra",
+      Lifetime: "lifetime",
+    };
+    for (const [plan, key] of Object.entries(appKey) as [keyof typeof FAIR_USE_CEILINGS, string][]) {
+      const m = new RegExp(`\\n\\s*${key}: \\{ softUsd: (\\d+(?:\\.\\d+)?), hardUsd: (\\d+(?:\\.\\d+)?) \\}`).exec(block);
+      expect(m, plan).not.toBeNull();
+      expect({ softUsd: Number(m![1]), hardUsd: Number(m![2]) }, plan).toEqual(FAIR_USE_CEILINGS[plan]);
+    }
+  });
 });
 
 // The pending-decisions block holds founder DEFAULTS. These tests pin the

@@ -651,7 +651,7 @@ export default function RadaLandingPage() {
             Public price list for the paid tiers sold through Creem
             (required by Creem's store review: pricing must be visible
             on the website). Figures come from src/lib/pricing.ts, which
-            mirrors fluxcode-app TIER_CONFIG — edit there, not here.
+            mirrors rada-app TIER_CONFIG — edit there, not here.
             Checkout lives inside the desktop app, so the CTA is honest
             about that rather than a dead Buy button. */}
         <section id="pricing" className="mb-20 scroll-mt-8" aria-labelledby="pricing-heading">

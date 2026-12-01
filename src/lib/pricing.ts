@@ -1,9 +1,10 @@
 // Public pricing shown on the landing page.
 //
-// SOURCE OF TRUTH: fluxcode-app/src/lib/subscription.ts → TIER_CONFIG
+// SOURCE OF TRUTH: rada-app/src/lib/subscription.ts → TIER_CONFIG
 // (monthly price, burst cap, routing flags). This file mirrors those
 // values for the marketing site; src/lib/pricing.test.ts fails if the
-// two drift when the app repo is checked out alongside this one.
+// two drift when the app repo is checked out alongside this one (or
+// RADA_APP_DIR points at it).
 //
 // Annual and lifetime cadences are not in TIER_CONFIG. Pro Annual ($149)
 // is taken from the app's create-checkout edge function
@@ -19,7 +20,7 @@
 import type { SubscriptionTier } from "./subscription";
 
 // Autorouter-routed requests burn quota at half rate
-// (fluxcode-app/src/lib/workspaceUtils.ts → isAutorouterModel ? 0.5 : 1),
+// (rada-app/supabase/functions/_shared/modelCatalog.json → autorouterCreditFactor),
 // so the "effective" burst count is cap / 0.5. With class-weighted
 // credits (below) the Autorouter halves the class weight, so this is an
 // upper bound ("up to") unless every routed request lands on a Fast model.
@@ -45,8 +46,12 @@ export function effectiveBurst(burstCap: number): number {
 // four Creem lifetime products), and TERMS_VERSION (recorded as
 // lifetime_purchases.terms_version). Change them in the same release.
 
-/** Version of the Terms of Service; also the "Last updated" date shown on /terms. */
-export const TERMS_VERSION = "2026-10-01";
+/**
+ * Version of the Terms of Service; also the "Last updated" date shown on /terms.
+ * rada-app records it for each Ultra Lifetime purchase only from its
+ * LIFETIME_TERMS_VERSION secret, which must be set to exactly this value.
+ */
+export const TERMS_VERSION = "2026-12-01";
 
 /** Model classes on Rada's key, cheapest first. */
 export type ModelClass = "Fast" | "Standard" | "Premium" | "Frontier";
@@ -95,12 +100,14 @@ export const FAIR_USE_CEILINGS: Record<AllowancePlan, { softUsd: number; hardUsd
 
 /**
  * Ultra Lifetime phase ladder. The price is set by cumulative seats ever
- * sold (refunds never lower it). PENDING: these are the founder's proposed
- * $500/$600/$800/$1,000; the readiness plan recommends an entry price of
- * $550 or more. The seat cap is the sum of the phases.
+ * sold (refunds never lower it). FINAL (2026-10-28), from
+ * rada-app/src/shared/lifetimeLadder.json: four phases of 375 seats at
+ * $550/$600/$800/$1,000 (the founder's $500 opening phase was raised to
+ * $550). pricing.test.ts checks it against that file. The seat cap is the
+ * sum of the phases.
  */
 export const LIFETIME_LADDER: readonly { phase: number; seats: number; priceUsd: number }[] = [
-  { phase: 1, seats: 375, priceUsd: 500 },
+  { phase: 1, seats: 375, priceUsd: 550 },
   { phase: 2, seats: 375, priceUsd: 600 },
   { phase: 3, seats: 375, priceUsd: 800 },
   { phase: 4, seats: 375, priceUsd: 1000 },
@@ -109,6 +116,15 @@ export const LIFETIME_LADDER: readonly { phase: number; seats: number; priceUsd:
 /** Minimum term (years from purchase) covered by the pro-rata refund if Rada discontinues the managed cloud service. */
 export const PRO_RATA_MIN_TERM_YEARS = 3;
 // ── end of pending founder decisions ──────────────────────────────────
+
+/**
+ * Days a plan whose renewal payment failed keeps half its daily credits,
+ * before cloud on Rada's key stops until the payment goes through (Terms
+ * §9(b)). Mirrors PAST_DUE_GRACE_MS in
+ * rada-app/supabase/functions/_shared/burst.ts (owner decision 2026-11-21);
+ * pricing.test.ts checks the two.
+ */
+export const PAST_DUE_GRACE_DAYS = 3;
 
 /** Total Ultra Lifetime seats across all phases (derived from LIFETIME_LADDER). */
 export const LIFETIME_SEAT_CAP = LIFETIME_LADDER.reduce((sum, p) => sum + p.seats, 0);

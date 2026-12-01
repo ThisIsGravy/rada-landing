@@ -77,7 +77,7 @@ describe("RadaLandingPage", () => {
       expect(page).not.toContain(formatUsd(priceUsd));
     }
     // Retired ladder figures and seat counts must not resurface either.
-    expect(page).not.toMatch(/\$550|\$650|\$750|1,430|358 seats/);
+    expect(page).not.toMatch(/\$650|\$750|1,430|358 seats/);
   });
 
   it("describes Ultra Lifetime with the Terms definition and links to it", () => {
