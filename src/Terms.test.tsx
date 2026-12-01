@@ -114,11 +114,24 @@ describe("Terms of Service", () => {
 
   it("says what the server does with an oversold seat, a failed renewal and a chargeback", () => {
     const text = termsText();
-    // §4(f)(iii): record_lifetime_purchase grants the seat and flags it for a refund.
+    // §4(f)(iii): record_lifetime_purchase grants the seat and flags it
+    // (oversale_total) for a refund when the seats sold plus other buyers'
+    // live holds reach total_cap.
     expect(text).toContain(
-      "If a payment completes after the cap has been reached, we will refund it in full. The seat works until the refund is made, and then it ends.",
+      `If a payment completes when all ${LIFETIME_SEAT_CAP.toLocaleString("en-US")} seats are already sold or held for other buyers' checkouts, we will refund it in full. The seat works until the refund is made, and then it ends.`,
     );
+    expect(text).toContain("even if the phase changes before your payment completes, subject to the seat cap in Section 4(f)(iii).");
     expect(text).not.toContain("no seat is created");
+    // §3 and §9(d) leave room for the seat-cap refund, the end of the cloud
+    // service and the payment problems in §9(b); §9(b)'s first sentence
+    // leaves room for those payment problems.
+    expect(text).toContain("only as described in Sections 4(f) and 9.");
+    expect(text).toContain("Apart from the payment problems in the next paragraph, we may temporarily suspend your access without prior notice only where");
+    expect(text).toContain(
+      "Apart from Sections 4(f)(iii), 4(f)(v) and 9(b), we will end an Ultra Lifetime seat only for a material breach of these Terms by you, and never on suspicion alone.",
+    );
+    // §5(c): fairUse.ts counts a request's estimate until its cost is settled.
+    expect(text).toContain("Until we know a request's actual cost, we count an upper estimate of it instead");
     // §9(b): burst.ts PAST_DUE_GRACE_MS and the 'disputed' status.
     expect(text).toMatch(
       new RegExp(`keeps half its daily credits \\(rounded down\\) for (\\w+ \\()?${PAST_DUE_GRACE_DAYS}\\)? days`),

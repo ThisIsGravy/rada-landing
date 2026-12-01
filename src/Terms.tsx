@@ -147,8 +147,8 @@ const sections: Section[] = [
           withdraw beta access from an account that
           has no paid plan, at our discretion. We will suspend or end access
           for an account with a paid plan, including an Ultra Lifetime seat,
-          only as described in Section 9. An Ultra Lifetime seat remains valid
-          when the Service leaves beta.
+          only as described in Sections 4(f) and 9. An Ultra Lifetime seat
+          remains valid when the Service leaves beta.
         </p>
         <p className="mt-3">
           You must be at least 18 years of age and legally able to enter into a
@@ -311,19 +311,19 @@ const sections: Section[] = [
             is created.
           </span>{" "}
           If you complete that checkout, you pay that price and receive a seat,
-          even if the phase changes before your payment completes. VAT or sales
-          tax is added by Creem at checkout where applicable. We may release
-          the seats of a phase in smaller batches, and may pause or stop
-          selling Ultra Lifetime seats at any time; this does not affect seats
-          already sold.
+          even if the phase changes before your payment completes, subject to
+          the seat cap in Section 4(f)(iii). VAT or sales tax is added by Creem
+          at checkout where applicable. We may release the seats of a phase in
+          smaller batches, and may pause or stop selling Ultra Lifetime seats
+          at any time; this does not affect seats already sold.
         </p>
         <p className="mt-3">
           <span className="text-white">(iii) Seat cap.</span> No more than{" "}
           {seatCap} Ultra Lifetime seats will be sold across all phases. A seat
           that is refunded may be offered again at the phase price then
-          applicable. If a payment completes after the cap has been reached, we
-          will refund it in full. The seat works until the refund is made, and
-          then it ends.
+          applicable. If a payment completes when all {seatCap} seats are
+          already sold or held for other buyers' checkouts, we will refund it
+          in full. The seat works until the refund is made, and then it ends.
         </p>
         <p className="mt-3">
           <span className="text-white">(iv) Allowance and ceilings.</span> An
@@ -443,8 +443,8 @@ const sections: Section[] = [
           Daily credits limit how many requests you can send; the monthly
           ceilings limit what those requests cost. For each plan we measure the
           actual amount that model providers charge Rada for your requests on
-          Rada's key during each calendar month (UTC). While a request is still
-          in progress, we count an upper estimate of its cost instead, and
+          Rada's key during each calendar month (UTC). Until we know a
+          request's actual cost, we count an upper estimate of it instead, and
           replace it with the actual cost once that is known. We apply two
           ceilings (see the table in Section 5(a)):
         </p>
@@ -584,8 +584,9 @@ const sections: Section[] = [
 
         <p className={subhead}>(b) Suspension by us.</p>
         <p>
-          We may temporarily suspend your access without prior notice only
-          where this is reasonably necessary to stop an ongoing security
+          Apart from the payment problems in the next paragraph, we may
+          temporarily suspend your access without prior notice only where
+          this is reasonably necessary to stop an ongoing security
           threat, fraud, or activity that is harming the Service or other
           users, or to comply with law. We will tell you the reason promptly,
           unless the law prevents us, and restore access as soon as the cause
@@ -611,8 +612,9 @@ const sections: Section[] = [
         <p className={subhead}>(d) Ending an Ultra Lifetime seat.</p>
         <p>
           <span className="text-white">
-            We will end an Ultra Lifetime seat only for a material breach of
-            these Terms by you, and never on suspicion alone.
+            Apart from Sections 4(f)(iii), 4(f)(v) and 9(b), we will end an
+            Ultra Lifetime seat only for a material breach of these Terms by
+            you, and never on suspicion alone.
           </span>{" "}
           Before we do, we will send you a written notice by email that
           describes the breach and, where it can be remedied, give you at
