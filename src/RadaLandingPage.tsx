@@ -84,7 +84,7 @@ const featureCards: FeatureCard[] = [
     icon: "review",
     title: "Persistent memory",
     description:
-      "Context, decisions, and code patterns survive session restarts. Your AI assistant actually knows your codebase without being reminded every time.",
+      "Rada remembers what you asked for in each change you keep, on your computer, and sends the latest along with later runs and chats. Turn on project folders (Settings → Labs) and it also reads your AGENTS.md and config files and finds the related files in your project itself.",
     accent: "blue",
   },
 ];

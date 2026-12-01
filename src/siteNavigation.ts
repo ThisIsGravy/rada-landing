@@ -47,7 +47,7 @@ export const ROUTE_META: Record<SitePageRoute, { title: string; description: str
   enterprise: {
     title: "Rada Enterprise — Local-First AI Coding for Teams",
     description:
-      "Local AI models that run on your own machines by default, per-seat burst caps, and cloud routing restricted to providers that don't store or train on your prompts.",
+      "Local AI models that run on your own machines by default, per-seat burst caps, and cloud routing restricted to providers that don't train on your prompts.",
   },
   terms: {
     title: "Terms of Service — Rada",
