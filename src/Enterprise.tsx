@@ -33,7 +33,7 @@ const enterpriseFeatures: EnterpriseFeature[] = [
     eyebrow: "Absolute Privacy",
     title: "Protect proprietary code by default.",
     description:
-      "Run lightweight models locally so proprietary code never leaves your network. Cloud routing is opt-in per session and restricted to providers that don't store or train on your prompts. BYOK (Bring Your Own Key) is on the enterprise roadmap.",
+      "Run lightweight models locally so proprietary code never leaves your network. Cloud routing is opt-in per session and restricted to providers that don't train on your prompts (some may keep prompts for a limited time to check for abuse). You can use your own OpenRouter key on any plan today.",
   },
   {
     eyebrow: "Predictable Team Capacity",
@@ -42,10 +42,10 @@ const enterpriseFeatures: EnterpriseFeature[] = [
       "Every seat ships with a daily burst cap, so capacity is easy to plan and impossible to over-spend. Team-level quota pooling and an admin view of cloud usage are on the roadmap.",
   },
   {
-    eyebrow: "Centralized Billing & SSO",
+    eyebrow: "Sign-in & Rollout",
     title: "Simple sign-in with clean rollout.",
     description:
-      "One invoice. Google and GitHub sign-in today; SAML SSO on request. Easy onboarding for engineering teams.",
+      "Google and GitHub sign-in today. Easy onboarding for engineering teams.",
   },
 ];
 
@@ -295,9 +295,9 @@ export default function Enterprise() {
             <p className="mt-6 max-w-2xl text-pretty text-base leading-8 text-zinc-400 sm:text-lg">
               Rada Enterprise gives your engineering team local AI models that
               run on your own machines by default, per-seat burst caps, and cloud
-              routing restricted to providers that don't store or train on your
-              prompts — so code stays local unless you explicitly opt a session
-              into cloud routing. Pooled team limits and admin usage visibility
+              routing restricted to providers that don't train on your prompts —
+              so code stays local unless you explicitly opt a session into cloud
+              routing. Pooled team limits and admin usage visibility
               are on the roadmap.
             </p>
 
@@ -337,9 +337,8 @@ export default function Enterprise() {
                 </div>
                 <div className="mt-2 text-sm leading-7 text-zinc-300">
                   Private local inference, opt-in cloud routing restricted to
-                  providers that don't store or train on your prompts, and
-                  per-seat burst caps. (Centralized admin controls and BYOK cloud
-                  isolation are on the roadmap.)
+                  providers that don't train on your prompts, and per-seat burst
+                  caps. (Centralized admin controls are on the roadmap.)
                 </div>
               </div>
               <div className="rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-xs text-zinc-300">

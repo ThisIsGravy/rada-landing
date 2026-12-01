@@ -129,10 +129,8 @@ const sections: Section[] = [
         </ul>
         <p className="mt-3">
           Cloud requests forwarded through OpenRouter are subject to
-          OpenRouter's own terms and are restricted to upstream providers
-          that, under OpenRouter's provider data policies, do not store or
-          train on your prompts. Rada does not retain a copy of the prompt or
-          output content after the request completes.
+          OpenRouter's own terms, but Rada does not retain a copy of the
+          prompt or output content after the request completes.
         </p>
       </>
     ),
@@ -347,7 +345,7 @@ export default function Privacy() {
           <h1 className="mt-6 text-balance text-4xl font-semibold tracking-[-0.05em] text-white sm:text-5xl">
             Privacy Policy
           </h1>
-          <p className="mt-4 text-sm text-zinc-500">Last updated: 2026-09-27</p>
+          <p className="mt-4 text-sm text-zinc-500">Last updated: 2026-12-01</p>
 
           <div
             role="note"
