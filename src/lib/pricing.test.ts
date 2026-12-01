@@ -9,6 +9,7 @@ import {
   FAIR_USE_CEILINGS,
   LIFETIME_LADDER,
   LIFETIME_PHASES,
+  LIFETIME_RACE_ALLOWANCE,
   LIFETIME_SEAT_CAP,
   MODEL_CLASSES,
   PAST_DUE_GRACE_DAYS,
@@ -140,6 +141,7 @@ describe("public pricing", () => {
   it.skipIf(!hasAppFile(APP_LIFETIME_LADDER))("matches the app's Ultra Lifetime ladder", () => {
     const ladder = JSON.parse(readFileSync(APP_LIFETIME_LADDER, "utf8")) as {
       totalSeats: number;
+      raceAllowance: number;
       phases: { phase: number; seats: number; priceUsd: number }[];
     };
     const pick = ({ phase, seats, priceUsd }: { phase: number; seats: number; priceUsd: number }) => ({
@@ -149,6 +151,9 @@ describe("public pricing", () => {
     });
     expect(LIFETIME_LADDER.map(pick)).toEqual(ladder.phases.map(pick));
     expect(LIFETIME_SEAT_CAP).toBe(ladder.totalSeats);
+    // Seats kept past each cap when payments complete at the same moment;
+    // the server's SQL uses the same number (lifetimeLadder.test.ts).
+    expect(ladder.raceAllowance, "lifetimeLadder.json raceAllowance").toBe(LIFETIME_RACE_ALLOWANCE);
   });
 
   it.skipIf(!hasAppFile(APP_BURST))("matches the app's lifetime daily credits and past-due grace", () => {
@@ -230,6 +235,12 @@ describe("pending founder decisions", () => {
       }
     });
     expect(LIFETIME_PHASES[LIFETIME_PHASES.length - 1].lastSeat).toBe(LIFETIME_SEAT_CAP);
+  });
+
+  it("keeps the lifetime race allowance a small whole number of seats", () => {
+    expect(Number.isInteger(LIFETIME_RACE_ALLOWANCE)).toBe(true);
+    expect(LIFETIME_RACE_ALLOWANCE).toBeGreaterThanOrEqual(0);
+    expect(LIFETIME_RACE_ALLOWANCE).toBeLessThan(Math.min(...LIFETIME_LADDER.map((p) => p.seats)));
   });
 
   it("computes the pro-rata refund over the minimum term", () => {

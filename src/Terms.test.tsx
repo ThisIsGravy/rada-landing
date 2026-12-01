@@ -8,6 +8,7 @@ import {
   FAIR_USE_CEILINGS,
   LIFETIME_LADDER,
   LIFETIME_PHASES,
+  LIFETIME_RACE_ALLOWANCE,
   LIFETIME_SEAT_CAP,
   MODEL_CLASSES,
   PAST_DUE_GRACE_DAYS,
@@ -50,8 +51,9 @@ describe("Terms of Service", () => {
     expect(LIFETIME_PHASES[LIFETIME_PHASES.length - 1].lastSeat).toBe(LIFETIME_SEAT_CAP);
 
     const text = termsText();
-    expect(text).toContain(`capped at ${LIFETIME_SEAT_CAP.toLocaleString("en-US")} seats in total`);
-    expect(text).toContain(`No more than ${LIFETIME_SEAT_CAP.toLocaleString("en-US")} Ultra Lifetime seats`);
+    expect(text).toContain(`with ${LIFETIME_SEAT_CAP.toLocaleString("en-US")} seats offered in total (see Section 4(f)(iii))`);
+    expect(text).toContain(`We offer ${LIFETIME_SEAT_CAP.toLocaleString("en-US")} Ultra Lifetime seats across all phases.`);
+    expect(text).not.toContain("capped at");
     expect(text).toContain("The price that applies to you is the price shown when your checkout is created.");
     // Retired figures from the previous version (unless re-adopted in the ladder).
     expect(text).not.toContain("1,430");
@@ -114,13 +116,31 @@ describe("Terms of Service", () => {
 
   it("says what the server does with an oversold seat, a failed renewal and a chargeback", () => {
     const text = termsText();
-    // §4(f)(iii): record_lifetime_purchase grants the seat and flags it
-    // (oversale_total) for a refund when the seats sold plus other buyers'
-    // live holds reach total_cap.
+    const cap = LIFETIME_SEAT_CAP.toLocaleString("en-US");
+    // §4(f)(iii): create-checkout stops new checkouts at release_cap and
+    // total_cap (seats sold plus live holds). record_lifetime_purchase grants
+    // every paid seat and flags it for a refund (oversale_release,
+    // oversale_total) once the seats sold plus other buyers' live holds reach
+    // a cap plus the race allowance (rada-app lifetimeLadder.json
+    // raceAllowance), and (sale_closed) when it is paid while the sale is
+    // closed, other than on the buyer's own live hold.
     expect(text).toContain(
-      `If a payment completes when all ${LIFETIME_SEAT_CAP.toLocaleString("en-US")} seats are already sold or held for other buyers' checkouts, we will refund it in full. The seat works until the refund is made, and then it ends.`,
+      `Checkout stops taking new purchases once the seats on sale (the current batch, or all ${cap} seats) are sold or held for other buyers' checkouts.`,
     );
-    expect(text).toContain("even if the phase changes before your payment completes, subject to the seat cap in Section 4(f)(iii).");
+    expect(text).toContain("A few payments can still complete after that, for example when several complete at the same moment.");
+    expect(text).toMatch(
+      new RegExp(`We keep up to (\\w+ \\()?${LIFETIME_RACE_ALLOWANCE}\\)? of those purchases past that limit, so no more than ${(LIFETIME_SEAT_CAP + LIFETIME_RACE_ALLOWANCE).toLocaleString("en-US")} Ultra Lifetime seats will be sold across all phases\\.`),
+    );
+    expect(text).toContain(
+      "We will refund in full any payment beyond that, and any payment that completes after we have closed the sale, unless the payment is for a checkout that was opened before we closed the sale and whose seat was still held when the payment completed. The seat works until the refund is made, and then it ends.",
+    );
+    expect(text).toContain(
+      "even if the phase changes before your payment completes, subject to the seat cap and the closed-sale rule in Section 4(f)(iii).",
+    );
+    expect(text).toContain("may close the sale (pause or stop selling Ultra Lifetime seats) at any time; this does not affect seats already sold.");
+    // Retired: the old cap sentence and the refund only when all seats were taken.
+    expect(text).not.toContain(`No more than ${cap} Ultra Lifetime seats`);
+    expect(text).not.toContain(`If a payment completes when all ${cap} seats are already sold`);
     expect(text).not.toContain("no seat is created");
     // §3 and §9(d) leave room for the seat-cap refund, the end of the cloud
     // service and the payment problems in §9(b); §9(b)'s first sentence

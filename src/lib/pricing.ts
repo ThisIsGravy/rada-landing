@@ -126,6 +126,18 @@ export const PRO_RATA_MIN_TERM_YEARS = 3;
  */
 export const PAST_DUE_GRACE_DAYS = 3;
 
+/**
+ * Ultra Lifetime seats kept past each seat cap (the current release batch,
+ * lifetime_deals.release_cap, and all seats, total_cap) when payments still
+ * complete after it is reached: several at the same moment, or on Creem's
+ * own product page while the sale is open. A payment past cap + this is
+ * refunded in full (Terms §4(f)(iii)), so at most LIFETIME_SEAT_CAP + this
+ * seats are ever sold. Mirrors "raceAllowance" in
+ * rada-app/src/shared/lifetimeLadder.json, which the server's SQL also uses
+ * (owner decision 2026-12-01); pricing.test.ts checks the two.
+ */
+export const LIFETIME_RACE_ALLOWANCE = 10;
+
 /** Total Ultra Lifetime seats across all phases (derived from LIFETIME_LADDER). */
 export const LIFETIME_SEAT_CAP = LIFETIME_LADDER.reduce((sum, p) => sum + p.seats, 0);
 

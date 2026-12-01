@@ -7,6 +7,7 @@ import {
   DAILY_CREDITS,
   FAIR_USE_CEILINGS,
   LIFETIME_PHASES,
+  LIFETIME_RACE_ALLOWANCE,
   LIFETIME_SEAT_CAP,
   MODEL_CLASSES,
   PAST_DUE_GRACE_DAYS,
@@ -44,6 +45,8 @@ function credits(n: number): string {
 }
 
 const seatCap = LIFETIME_SEAT_CAP.toLocaleString("en-US");
+// Seats kept past a cap when payments complete at the same moment (§4(f)(iii)).
+const maxSeatsSold = (LIFETIME_SEAT_CAP + LIFETIME_RACE_ALLOWANCE).toLocaleString("en-US");
 const minTermMonths = PRO_RATA_MIN_TERM_YEARS * 12;
 const allowancePlans: AllowancePlan[] = ["Pro", "ProAnnual", "Ultra", "Lifetime"];
 const lifetimeCeilings = FAIR_USE_CEILINGS.Lifetime;
@@ -188,7 +191,8 @@ const sections: Section[] = [
             <span className="text-white">Ultra Lifetime</span> — a one-time
             payment for Ultra-level managed cloud access for as long as Rada
             operates its managed cloud service, at the phase price set out in
-            Section 4(f) and capped at {seatCap} seats in total.
+            Section 4(f), with {seatCap} seats offered in total (see Section
+            4(f)(iii)).
           </li>
         </ul>
         <p className="mt-3">
@@ -312,18 +316,28 @@ const sections: Section[] = [
           </span>{" "}
           If you complete that checkout, you pay that price and receive a seat,
           even if the phase changes before your payment completes, subject to
-          the seat cap in Section 4(f)(iii). VAT or sales tax is added by Creem
-          at checkout where applicable. We may release the seats of a phase in
-          smaller batches, and may pause or stop selling Ultra Lifetime seats
-          at any time; this does not affect seats already sold.
+          the seat cap and the closed-sale rule in Section 4(f)(iii). VAT or
+          sales tax is added by Creem at checkout where applicable. We may
+          release the seats of a phase in smaller batches, and may close the
+          sale (pause or stop selling Ultra Lifetime seats) at any time; this
+          does not affect seats already sold.
         </p>
         <p className="mt-3">
-          <span className="text-white">(iii) Seat cap.</span> No more than{" "}
-          {seatCap} Ultra Lifetime seats will be sold across all phases. A seat
-          that is refunded may be offered again at the phase price then
-          applicable. If a payment completes when all {seatCap} seats are
-          already sold or held for other buyers' checkouts, we will refund it
-          in full. The seat works until the refund is made, and then it ends.
+          <span className="text-white">(iii) Seat cap.</span> We offer{" "}
+          {seatCap} Ultra Lifetime seats across all phases. A seat that is
+          refunded may be offered again at the phase price then applicable.
+          Checkout stops taking new purchases once the seats on sale (the
+          current batch, or all {seatCap} seats) are sold or held for other
+          buyers' checkouts. A few payments can still complete after that, for
+          example when several complete at the same moment. We keep up to{" "}
+          {spelled(LIFETIME_RACE_ALLOWANCE)} of those purchases past that
+          limit, so no more than {maxSeatsSold} Ultra Lifetime seats will be
+          sold across all phases. We will refund in full any payment beyond
+          that, and any payment that completes after we have closed the sale,
+          unless the payment is for a checkout that was opened before we
+          closed the sale and whose seat was still held when the payment
+          completed. The seat works until the refund is made, and then it
+          ends.
         </p>
         <p className="mt-3">
           <span className="text-white">(iv) Allowance and ceilings.</span> An
