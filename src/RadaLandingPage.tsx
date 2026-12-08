@@ -75,9 +75,9 @@ const featureCards: FeatureCard[] = [
   },
   {
     icon: "team",
-    title: "Smart cloud routing",
+    title: "Opt-in Auto-Cloud",
     description:
-      "When a task exceeds local capability, the Autorouter picks the right cloud endpoint automatically. Routed requests burn at half the normal quota rate.",
+      "Off by default. Turn it on and a Run too big for the local model can go to the cloud, that run only: the Autorouter on Rada's plan, at half the credit rate, or the model you picked on your own OpenRouter key. Low memory never triggers it, and your route stays Local.",
     accent: "gold",
   },
   {
@@ -494,8 +494,9 @@ export default function RadaLandingPage() {
 
           <p className="mx-auto mt-6 max-w-[560px] text-[19px] leading-[1.55] text-zinc-200">
             <strong className="font-semibold text-white">A desktop AI coding workspace</strong>{" "}
-            that runs local models by default and routes to cloud only when the
-            task demands it. One model in RAM, zero model swapping.
+            that runs local models by default and sends work to the cloud only
+            when you choose, or, if you turn on Auto-Cloud, when a Run is too
+            big for the local model. One model in RAM, zero model swapping.
           </p>
 
           <p className="mx-auto mb-12 mt-4 max-w-[480px] text-[16px] leading-[1.65] text-zinc-400">

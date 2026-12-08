@@ -100,8 +100,17 @@ const sections: Section[] = [
                 for each cloud run (cloud_request_completed): the model and
                 its lane, the kind of work, whether it ran on Rada's plan or
                 your own OpenRouter key, your computer's memory use as a band
-                (normal, elevated or critical), and the request's size and
-                cost;
+                (normal, elevated or critical), the request's size and cost,
+                and whether Auto-Cloud sent it;
+              </li>
+              <li>
+                each time Auto-Cloud sends a Run to the cloud
+                (auto_cloud_triggered): that it was a Run too big for the
+                local model, whether it went on Rada's plan or your own
+                OpenRouter key, whether it used the Autorouter or the cloud
+                model you picked (this event does not name the model), your
+                plan (Free, Pro or Ultra), the kind of work, and whether you
+                were working in a project folder or in Scratch;
               </li>
               <li>
                 once per launch, your computer's hardware: its memory size
@@ -117,7 +126,8 @@ const sections: Section[] = [
                 how fast it answered, memory use (rounded), how much of the
                 model's room the request took, and whether it worked; when a
                 local run is refused (not enough memory, or too big) and what
-                you did next; and when a model had to load.
+                you did next, or that Auto-Cloud decided to send it to the
+                cloud; and when a model had to load.
               </li>
             </ul>
             Each event also carries your operating system, browser engine and
@@ -194,26 +204,36 @@ const sections: Section[] = [
           </li>
         </ul>
         <p className="mt-3">
-          Local runs never leave your device, with one exception: Project
+          Local runs never leave your device, with two exceptions. Project
           memory (on unless you turn it off in Settings) keeps, on your
           computer, what you asked for in each run whose changes you kept,
           local or cloud, with the names of the files it changed, and later
           cloud runs and Chat questions in the same project send the most
-          recent of these along. When you send a request to a
-          cloud model, the prompt, the code and file contents it needs, and
+          recent of these along. And Auto-Cloud (off unless you turn it on in
+          Settings) can send a Run that is too big for the local model to the
+          cloud instead, as a cloud request under the rules below; your route
+          stays Local, Chat is not affected, and the run shows in "What was
+          sent". When you send a request to a cloud model, or Auto-Cloud
+          sends one for you, the prompt, the code and file contents it needs, and
           the model's reply do leave your device, to reach the model:
           directly from the app to OpenRouter when you use your own
           OpenRouter key, or, on a Rada plan, through Rada's cloud proxy (a
           Supabase Edge Function), which forwards the request to OpenRouter
           and passes the reply back. The proxy does not log or store the
           prompt, code, file contents or output; it keeps only the billing
-          record described in section 1. Before a cloud request leaves your
-          device, the app removes secrets it recognises (such as API keys and
-          tokens) and never sends files that hold credentials (such as .env
-          files). For a cloud run, "What was sent" (from the run's result or
-          Settings → Privacy) shows the prompt and notes it carried, which
-          files went with it and which secrets were held back; for inline
-          suggestions, Settings → Privacy shows how many were sent.
+          record described in section 1. Before any cloud request leaves your
+          device, including one Auto-Cloud sends, the app removes secrets it
+          recognises (such as API keys and tokens) and never sends files that hold
+          credentials (such as .env files). Auto-Cloud sends nothing, and the
+          app shows its usual notice instead, if the open file may hold
+          credentials, if your folder's ignore files leave the open file out
+          and you have not said to send it, or if anything that would go with
+          the run (other files, or the project's notes) was held back or
+          could not be read. For a cloud run, "What was sent" (from the run's
+          result or Settings → Privacy) shows the prompt and notes it carried,
+          which files went with it, which secrets were held back and, for a
+          Run Auto-Cloud sent, why; for inline suggestions, Settings → Privacy
+          shows how many were sent.
         </p>
         <p className="mt-3">
           Cloud requests forwarded through OpenRouter are subject to
@@ -439,7 +459,7 @@ export default function Privacy() {
           <h1 className="mt-6 text-balance text-4xl font-semibold tracking-[-0.05em] text-white sm:text-5xl">
             Privacy Policy
           </h1>
-          <p className="mt-4 text-sm text-zinc-500">Last updated: 2026-12-01</p>
+          <p className="mt-4 text-sm text-zinc-500">Last updated: 2026-12-07</p>
 
           <div
             role="note"
