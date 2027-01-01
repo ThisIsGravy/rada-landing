@@ -9,10 +9,11 @@
 // Annual and lifetime cadences are not in TIER_CONFIG. Pro Annual ($149)
 // is taken from the app's create-checkout edge function
 // (CREEM_PRODUCT_PRO_ANNUAL) and Terms of Service §4. Ultra Lifetime is
-// deliberately NOT in PRICING_TIERS: it is "coming at launch" in the app
-// and is not a purchasable product yet, so the pricing section publishes
-// no price for it. Its phase ladder lives in the pending-decisions block
-// below and is rendered only by the Terms of Service (§4(f)).
+// deliberately NOT in PRICING_TIERS: it is not a purchasable product. Its
+// sale stays closed at launch and opens only if real cloud costs allow, so
+// the pricing section publishes no price for it. Its phase ladder lives in
+// the pending-decisions block below and is rendered only by the Terms of
+// Service (§4(f)).
 //
 // Every dollar figure below must match the corresponding Creem product
 // record exactly — confirm in the Creem dashboard before deploying.
@@ -193,8 +194,10 @@ export const PRICING_TIERS: PricingTier[] = [
     cloudModelAccess: false,
     tagline: "Local models on your own machine.",
     features: [
-      "Local models only — runs entirely on your hardware",
-      "Bring-your-own-key cloud routing (your API keys, your bill)",
+      "Local models on your own hardware",
+      // One OpenRouter key, the user's own: it reaches every model class
+      // (rada-app src/shared/cloudCatalog.ts) and OpenRouter bills it.
+      "Cloud models with your own OpenRouter key — every model Rada offers, billed to your OpenRouter account",
       "Persistent session memory",
       "No Daily Cloud Burst",
     ],
@@ -226,11 +229,15 @@ export const PRICING_TIERS: PricingTier[] = [
     burstCap: DAILY_CREDITS.Ultra,
     priorityRouting: true,
     cloudModelAccess: true,
-    tagline: "Priority routing and heavyweight models.",
+    tagline: "A bigger Daily Cloud Burst and heavyweight models.",
     features: [
       "Everything in Pro",
       `${DAILY_CREDITS.Ultra} Daily Cloud Burst (up to ${effectiveBurst(DAILY_CREDITS.Ultra)} with the Autorouter)`,
-      "Priority routing queue",
+      // On Rada's key Pro gets Fast and Standard only (rada-app
+      // supabase/functions/_shared/cloudModels.ts TIER_MODEL_CLASSES). The
+      // priorityRouting flag above only mirrors TIER_CONFIG: the app has no
+      // priority queue, so the copy does not claim one.
+      "Premium and Frontier models",
       "Heavyweight cloud models",
     ],
     creemProducts: ["Rada Ultra Monthly"],

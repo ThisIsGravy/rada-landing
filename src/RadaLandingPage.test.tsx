@@ -24,7 +24,7 @@ describe("RadaLandingPage", () => {
 
     expect(screen.getByText(/how rada compares/i)).toBeInTheDocument();
     expect(
-      screen.getByText(/Cursor \/ Claude Code \/ Codex/i),
+      screen.getByText(/Grok Build \/ Claude Code \/ Codex/i),
     ).toBeInTheDocument();
   });
 
