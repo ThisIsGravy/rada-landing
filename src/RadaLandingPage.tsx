@@ -103,7 +103,7 @@ const comparisonRows: ComparisonRow[] = [
   },
   {
     feature: "Cloud cost control",
-    competitors: "Weekly or monthly pools",
+    competitors: "Session, weekly or monthly limits",
     rada: "Daily burst quota, monthly fair-use ceilings, 0.5x autoroute rate",
   },
   {
@@ -158,7 +158,7 @@ function CheckIcon() {
   return (
     <svg
       viewBox="0 0 20 20"
-      className="h-4 w-4 text-[#34d399]"
+      className="h-4 w-4 shrink-0 text-[#34d399]"
       fill="none"
       stroke="currentColor"
       strokeWidth="2.2"
@@ -175,7 +175,7 @@ function CrossIcon() {
   return (
     <svg
       viewBox="0 0 20 20"
-      className="h-4 w-4 text-zinc-600"
+      className="h-4 w-4 shrink-0 text-zinc-600"
       fill="none"
       stroke="currentColor"
       strokeWidth="2"

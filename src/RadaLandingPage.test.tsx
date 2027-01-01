@@ -137,7 +137,7 @@ describe("site copy", () => {
   // not all cloud-only (Cursor is now Grok Build). "Cloud only when" is
   // the hero's line about Rada itself.
   const RETIRED_CLAIMS =
-    /linux|cloud[- ]only(?! when)|every ai coding tool|priority (routing|queue)|local models only|cursor \//i;
+    /linux|cloud[- ]only(?! when)|every ai coding tool|priority (routing|queue)|local models only|cursor \/|when it goes live|(opens|coming) at launch|your api keys|bring-your-own-key/i;
 
   it.each(routes)("the %s page makes none of the retired claims", (route) => {
     const { container, unmount } = render(renderRoute(route));
