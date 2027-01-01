@@ -131,4 +131,23 @@ describe("site copy", () => {
       expect(`${meta.title} ${meta.description}`).not.toMatch(/forever/i);
     }
   });
+
+  // Claims the app does not back: no Linux build ships, the app has no
+  // priority queue, Free reaches cloud with your own key, and rivals are
+  // not all cloud-only (Cursor is now Grok Build). "Cloud only when" is
+  // the hero's line about Rada itself.
+  const RETIRED_CLAIMS =
+    /linux|cloud[- ]only(?! when)|every ai coding tool|priority (routing|queue)|local models only|cursor \//i;
+
+  it.each(routes)("the %s page makes none of the retired claims", (route) => {
+    const { container, unmount } = render(renderRoute(route));
+    expect(container.textContent ?? "").not.toMatch(RETIRED_CLAIMS);
+    unmount();
+  });
+
+  it("no route title or description makes a retired claim", () => {
+    for (const meta of Object.values(ROUTE_META)) {
+      expect(`${meta.title} ${meta.description}`).not.toMatch(RETIRED_CLAIMS);
+    }
+  });
 });

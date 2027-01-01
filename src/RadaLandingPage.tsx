@@ -104,7 +104,7 @@ const comparisonRows: ComparisonRow[] = [
   {
     feature: "Cloud cost control",
     competitors: "Weekly or monthly pools",
-    rada: "Daily burst quota, 0.5x autoroute rate",
+    rada: "Daily burst quota, monthly fair-use ceilings, 0.5x autoroute rate",
   },
   {
     feature: "Session memory",
@@ -733,9 +733,9 @@ export default function RadaLandingPage() {
                 >
                   Terms of Service
                 </a>
-                . If it opens, you'll be invited as a beta participant
-                before it goes public, and Lifetime pricing will be
-                published here when it becomes available to buy.
+                . If it opens, beta participants are invited before it
+                goes public, and Lifetime pricing will be published here
+                when it becomes available to buy.
               </p>
 
               <ul className="mt-5 grid grid-cols-1 gap-3 text-sm text-zinc-200 sm:grid-cols-3">

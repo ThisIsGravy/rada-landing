@@ -197,7 +197,7 @@ export const PRICING_TIERS: PricingTier[] = [
       "Local models on your own hardware",
       // One OpenRouter key, the user's own: it reaches every model class
       // (rada-app src/shared/cloudCatalog.ts) and OpenRouter bills it.
-      "Cloud models with your own OpenRouter key — every model Rada offers, billed to your OpenRouter account",
+      "Cloud models with your own OpenRouter key — every cloud model Rada offers, billed to your OpenRouter account",
       "Persistent session memory",
       "No Daily Cloud Burst",
     ],
@@ -234,10 +234,12 @@ export const PRICING_TIERS: PricingTier[] = [
       "Everything in Pro",
       `${DAILY_CREDITS.Ultra} Daily Cloud Burst (up to ${effectiveBurst(DAILY_CREDITS.Ultra)} with the Autorouter)`,
       // On Rada's key Pro gets Fast and Standard only (rada-app
-      // supabase/functions/_shared/cloudModels.ts TIER_MODEL_CLASSES). The
-      // priorityRouting flag above only mirrors TIER_CONFIG: the app has no
-      // priority queue, so the copy does not claim one.
-      "Premium and Frontier models",
+      // supabase/functions/_shared/cloudModels.ts TIER_MODEL_CLASSES); an own
+      // OpenRouter key reaches every class on any plan, so the line says
+      // what Ultra adds: no key needed. The priorityRouting flag above only
+      // mirrors TIER_CONFIG: the app has no priority queue, so the copy does
+      // not claim one.
+      "Premium and Frontier models — no API keys needed",
       "Heavyweight cloud models",
     ],
     creemProducts: ["Rada Ultra Monthly"],
