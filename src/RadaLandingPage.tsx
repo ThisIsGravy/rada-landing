@@ -98,18 +98,13 @@ type ComparisonRow = {
 const comparisonRows: ComparisonRow[] = [
   {
     feature: "Where models run",
-    competitors: "Cloud only",
+    competitors: "Cloud by default",
     rada: "Local-first, cloud when needed",
   },
   {
-    feature: "Model switching",
-    competitors: "Hot-swap (RAM spikes)",
-    rada: "One model, behavioral routing",
-  },
-  {
     feature: "Cloud cost control",
-    competitors: "Monthly subscription, usage-gated",
-    rada: "Daily burst quota, 0.5x autoroute rate",
+    competitors: "Session, weekly or monthly limits",
+    rada: "Daily burst quota, monthly fair-use ceilings, 0.5x autoroute rate",
   },
   {
     feature: "Session memory",
@@ -163,7 +158,7 @@ function CheckIcon() {
   return (
     <svg
       viewBox="0 0 20 20"
-      className="h-4 w-4 text-[#34d399]"
+      className="h-4 w-4 shrink-0 text-[#34d399]"
       fill="none"
       stroke="currentColor"
       strokeWidth="2.2"
@@ -180,7 +175,7 @@ function CrossIcon() {
   return (
     <svg
       viewBox="0 0 20 20"
-      className="h-4 w-4 text-zinc-600"
+      className="h-4 w-4 shrink-0 text-zinc-600"
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
@@ -513,7 +508,7 @@ export default function RadaLandingPage() {
           />
 
           <p className="mt-3 text-xs text-zinc-400">
-            Native app for macOS, Windows, and Linux · No spam · Unsubscribe any time
+            Native app for macOS and Windows · No spam · Unsubscribe any time
           </p>
 
           <div className="mt-10 flex items-center justify-center gap-3 text-[13px] text-zinc-400">
@@ -554,7 +549,7 @@ export default function RadaLandingPage() {
             The problem
           </h2>
           <p className="max-w-[580px] text-[17px] leading-[1.7] text-zinc-200">
-            Every AI coding tool is cloud-only.{" "}
+            Most AI coding tools run in the cloud by default.{" "}
             <em className="not-italic text-[#EF9F27]">The cost model is breaking.</em>
             <br />
             You're paying cloud prices for refactors, explanations, and quick
@@ -562,7 +557,7 @@ export default function RadaLandingPage() {
             can't sustain it, they raise prices or cut access.
           </p>
           <pre className="mt-5 overflow-x-auto rounded-[10px] border border-[#1f1f23] bg-white/[0.03] px-4 py-3.5 font-mono text-xs leading-[1.8] text-zinc-500">
-            <span className="text-[#8792a2]"># What cloud-only AI coding looks like</span>
+            <span className="text-[#8792a2]"># What cloud-by-default AI coding looks like</span>
             {"\n"}
             <span className="text-[#8792a2]"># refactor_function()    → cloud API  → $0.03</span>
             {"\n"}
@@ -617,7 +612,7 @@ export default function RadaLandingPage() {
                 Capability
               </div>
               <div className="px-5 py-4 text-[13px] font-semibold text-zinc-400 max-[560px]:hidden">
-                Cursor / Claude Code / Codex
+                Grok Build / Claude Code / Codex
               </div>
               <div className="border-x border-[#1f1f23] bg-[#5b8def]/[0.06] px-5 py-4 text-[13px] font-semibold text-[#7bc8ff]">
                 Rada
@@ -703,8 +698,9 @@ export default function RadaLandingPage() {
             Waitlist conversion section. Sits below the public price
             list: joining the waitlist itself costs nothing, and beta
             testers get first access to the one-time Ultra Lifetime
-            tier when it opens for sale. Lifetime pricing is not shown
-            here because it is not a purchasable product yet — see
+            tier if it opens for sale. Nothing here ties it to launch:
+            the sale stays closed and opens only if real cloud costs
+            allow, so Lifetime pricing is not shown here — see
             src/lib/pricing.ts. No urgency counters or "limited X
             seats" framing. */}
         <section className="mb-20">
@@ -721,14 +717,15 @@ export default function RadaLandingPage() {
               </div>
 
               <h3 className="text-xl font-semibold tracking-[-0.4px] text-white sm:text-2xl">
-                Beta testers go first for Ultra Lifetime cloud access.
+                If Ultra Lifetime opens, beta testers go first.
               </h3>
 
               <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-zinc-300">
-                Beta testers help us shape Rada, so beta testers are first
-                in line when the one-time Ultra Lifetime tier opens for
-                sale. Lifetime is one payment for Ultra-level cloud access
-                for as long as Rada operates its managed cloud service, with
+                Beta testers help us shape Rada, so if the one-time Ultra
+                Lifetime tier opens for sale, beta testers are first in
+                line. It is not on sale and has no opening date. Lifetime
+                is one payment for Ultra-level cloud access for as long as
+                Rada operates its managed cloud service, with
                 the daily credits and fair-use limits set out in our{" "}
                 <a
                   href={`${routePath("terms")}#ultra-lifetime`}
@@ -736,15 +733,15 @@ export default function RadaLandingPage() {
                 >
                   Terms of Service
                 </a>
-                . As a beta participant you'll be invited before it goes
-                public. Lifetime pricing will be published here when it
-                becomes available to buy.
+                . If it opens, beta participants are invited before it
+                goes public, and Lifetime pricing will be published here
+                when it becomes available to buy.
               </p>
 
               <ul className="mt-5 grid grid-cols-1 gap-3 text-sm text-zinc-200 sm:grid-cols-3">
                 <li className="flex items-start gap-2">
                   <CheckIcon />
-                  <span>Early-access invite to the Lifetime tier when it goes live</span>
+                  <span>Early-access invite to the Lifetime tier if it opens</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckIcon />
